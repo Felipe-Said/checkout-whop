@@ -1,0 +1,10 @@
+{
+  "checkout": {
+    "title": "Checkout",
+    "contact": "Contact",
+    "shipping": "Shipping address",
+    "pay": "Pay now",
+    "summary": "Order summary",
+    "addressSearch": "Address"
+  }
+}

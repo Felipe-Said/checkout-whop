@@ -1,0 +1,7 @@
+export function buildLiquidScript(productId: string, variants?: Array<{ id: string; name: string; shopifyVariantId?: string | null }>) {
+  const variantMap = variants?.length
+    ? JSON.stringify(Object.fromEntries(variants.filter(v => v.shopifyVariantId).map(v => [v.shopifyVariantId as string, v.id])))
+    : "{}";
+
+  return `<div id=\"whop-checkout-${productId}\"></div>\n<script>(function(){\n  var container=document.getElementById('whop-checkout-${productId}');\n  var original=document.querySelector('form[action*="/cart/add"] [type="submit"]');\n  if(original){original.style.display='none';}\n  var btn=document.createElement('button');\n  btn.type='button';btn.innerText='Buy';btn.style='width:100%;padding:12px;background:#111;color:#fff;border:none;border-radius:6px;';\n  btn.onclick=function(){\n    var variantInput=document.querySelector('form[action*="/cart/add"] [name="id"]');\n    var shopifyVariant=variantInput?variantInput.value:'';\n    var map=${variantMap};\n    var internalVariant=map[shopifyVariant]||'';\n    if(!internalVariant && Object.keys(map).length){console.warn('Whop checkout: variant mapping missing, opening without variantId');}\n    var url='${process.env.NEXT_PUBLIC_CHECKOUT_URL || "https://SEU_DOMINIO/checkout"}?productId=${productId}'+(internalVariant?'&variant='+internalVariant:'');\n    window.location.href=url;\n  };\n  (original&&original.parentElement?original.parentElement:container).appendChild(btn);\n})();</script>`;
+}

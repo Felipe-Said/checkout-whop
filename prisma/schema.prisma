@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PAID
+  DENIED
+  PENDING
+}
+
+enum PushcutType {
+  SALE_PAID
+  SALE_DENIED
+}
+
+model Product {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  price       Decimal   @db.Decimal(10, 2)
+  currency    String
+  isPhysical  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  variants    Variant[]
+  orders      Order[]
+}
+
+model Variant {
+  id               String   @id @default(cuid())
+  productId        String
+  name             String
+  priceOverride    Decimal? @db.Decimal(10, 2)
+  sku              String?
+  shopifyVariantId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orders  Order[]
+
+  @@index([productId])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  productId       String
+  variantId       String?
+  amount          Decimal     @db.Decimal(10, 2)
+  currency        String
+  status          OrderStatus @default(PENDING)
+  country         String?
+  email           String
+  fullName        String
+  shippingAddress Json?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  product Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([country])
+  @@index([status])
+}
+
+model PushcutEndpoint {
+  id        String      @id @default(cuid())
+  url       String
+  type      PushcutType
+  createdAt DateTime    @default(now())
+}

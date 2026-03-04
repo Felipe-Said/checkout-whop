@@ -1,0 +1,10 @@
+{
+  "checkout": {
+    "title": "Checkout",
+    "contact": "Contato",
+    "shipping": "Endereço de entrega",
+    "pay": "Pagar agora",
+    "summary": "Resumo do pedido",
+    "addressSearch": "Endereço"
+  }
+}
